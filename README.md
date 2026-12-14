@@ -1,6 +1,91 @@
-# tourist-complex
-diplome worke
-  
-<img width="1000" height="1000" alt="image" src="https://github.com/user-attachments/assets/2a9fa469-2ddc-48ab-b586-3b01e8a27eb5" />  
-<img width="736" height="736" alt="image" src="https://github.com/user-attachments/assets/deb64815-5f48-43be-bbc6-28f6d04b7a4a" />  
-<img width="499" height="556" alt="image" src="https://github.com/user-attachments/assets/c8356343-98ba-4fef-84d4-3895d5569242" />
+# Система управления отелем (Tourist-complex Management System)
+
+Полнофункциональное веб-приложение для автоматизации работы отеля или гостиничного комплекса, разработанное на базе фреймворка **Laravel 12**. Проект объединяет публичный каталог для гостей (с возможностью бронирования без обязательной регистрации), мультиязычный интерфейс и закрытую панель управления с разграничением прав доступа для персонала и администраторов.
+
+---
+
+## Основные возможности
+
+- **Главная и публичный каталог (`home`, `PublicCatalogController`):** презентация отеля, просмотр доступных категорий номеров (`/rooms`), удобств и дополнительных услуг (`/services`).
+- **Гостевое бронирование (`BookingRequestController` + `my-bookings`):** оформление заявок на проживание без создания учетной записи и отслеживание статуса своих броней по текущей сессии (`guest_client_id`).
+- **Мультиязычность (`lang/{locale}`):** встроенное переключение языков интерфейса между русским (`ru`), румынским (`ro`) и английским (`en`).
+- **Управление номерным фондом и услугами (`RoomController`, `RoomTypeController`, `AmenityController`, `ServiceController`):** полный цикл управления категориями номеров, комнатами, удобствами и сервисами отеля.
+- **Операционная работа с бронями (`BookingController`):** подтверждение (`confirm`), отмена (`cancel`), регистрация заезда (`check-in`) и выезда (`check-out`) гостей, а также ведение базы клиентов (`ClientController`).
+- **Финансы и биллинг (`InvoiceController`, `BookingInvoiceController`, `PaymentController`):** выставление счетов по бронированиям и учет входящих платежей.
+- **Панель администратора и аудит (`Admin\UserController`, `AuditLogController`, `ReportController`):** управление учетными записями сотрудников и их статусом активности (`active`), просмотр журнала системных событий (`audit.php`) и формирование отчетов.
+- **Почтовые уведомления (`app/Mail` + `views/emails/bookings`):** автоматическая отправка email-уведомлений клиентам при изменении статусов бронирования.
+
+---
+
+## Технологический стек
+
+**Backend:**
+- PHP `^8.2`, Laravel `^12.0`
+- Аутентификация: Laravel Breeze `^2.3` + ролевая модель доступа (`admin`, `staff`, `employee`)
+- Модульная архитектура: `Controllers`, `Services`, `Middleware`, `Requests`, `Mail`, `Support`
+
+**Frontend:**
+- Blade Templates (`resources/views/`)
+- Vite, CSS3, JavaScript (сборка ассетов в `public/build`)
+
+**База данных и тестирование:**
+- SQLite (по умолчанию) / MySQL / PostgreSQL
+- PHPUnit `^11.5`, Faker, Laravel Pint, Laravel Pail
+
+---
+
+## Структура проекта
+
+```text
+hotel-management-system/
+├── app/
+│   ├── Console/Commands/            # Пользовательские команды Artisan
+│   ├── Http/
+│   │   ├── Controllers/             # Контроллеры (публичные, Staff, Admin, Auth)
+│   │   ├── Middleware/              # Проверка ролей (role) и активности (active)
+│   │   └── Requests/                # Классы валидации запросов
+│   ├── Mail/                        # Mailable-классы для email-уведомлений
+│   ├── Models/                      # Eloquent-модели (Booking, Client, Room, Invoice и др.)
+│   ├── Services/                    # Сервисный слой с бизнес-логикой
+│   └── Support/                     # Вспомогательные функции (включая audit.php)
+├── config/                          # Конфигурация приложения
+├── database/                        # Миграции, фабрики и сидеры БД
+├── lang/                            # Файлы локализации (ru, ro, en)
+├── public/                          # Публичная директория (собранные ассеты и изображения)
+├── resources/
+│   ├── css/ & js/                   # Исходные стили и скрипты
+│   └── views/                       # Blade-шаблоны (public, dashboards, admin, bookings, rooms и др.)
+├── routes/
+│   ├── web.php                      # Основные маршруты (публичные, staff, admin)
+│   └── auth.php                     # Маршруты авторизации
+├── composer.json                    # Зависимости PHP и скрипты развертывания
+└── README.md
+```
+
+---
+
+## Установка и запуск
+
+В `composer.json` настроены готовые скрипты для быстрого развертывания и запуска окружения разработки:
+
+1. **Клонирование и первичная настройка** (установка зависимостей, создание `.env`, генерация ключа, миграции и сборка фронтенда):
+   ```bash
+   git clone <url-вашего-репозитория>
+   cd <папка-проекта>
+   composer run setup
+   ```
+
+2. **Заполнение базы начальными данными** (опционально, при наличии сидеров):
+   ```bash
+   php artisan db:seed
+   ```
+
+3. **Запуск сервера разработки** (одновременный запуск PHP-сервера, слушателя очередей, логов Pail и сборки Vite):
+   ```bash
+   composer run dev
+   ```
+
+4. **Запуск тестов:**
+   ```bash
+   composer run test
+   ```
